@@ -222,6 +222,44 @@ def test_the_path_has_no_jumps_in_velocity(name):
     assert np.all(jump <= 1.5 * np.abs(traj.qdd).max() * dt + 1e-9)
 
 
+# --- segments that are too short to have a linear part ------------------------------
+
+
+def test_blends_that_meet_keep_a_constant_velocity():
+    # equally spaced points on a line, and blends as long as the segments, so there is
+    # no linear part.  Between the first and last half blend the velocity is constant
+    via = np.array([[0.0], [1.0], [2.0], [3.0]])
+
+    traj = mstraj(via, dt=0.1, tacc=1.0, tsegment=1.0)
+
+    middle = slice(5, 26)  # 0.5 to 2.5 s
+    nt.assert_allclose(traj.q[middle, 0], traj.t[middle], atol=1e-12)
+    nt.assert_allclose(traj.qd[middle, 0], 1.0, atol=1e-12)
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        {"tsegment": [1.5, 0.4, 1.0, 1.0]},
+        {"segtime": lambda dq: np.linalg.norm(dq) / 4},
+    ],
+    ids=["tsegment", "segtime"],
+)
+def test_a_short_segment_does_not_make_the_position_jump(options):
+    # the second segment is a short one
+    via = np.array([[0.0, 0.0], [4.0, 0.0], [4.0, 1.6], [0.0, 1.6], [0.0, 5.6]])
+    dt = 0.02
+
+    traj = mstraj(via, dt=dt, tacc=0.4, **options)
+
+    mean_velocity = 0.5 * (traj.qd[1:] + traj.qd[:-1])
+    nt.assert_allclose(
+        np.diff(traj.q, axis=0),
+        mean_velocity * dt,
+        atol=0.25 * np.abs(traj.qdd).max() * dt**2,
+    )
+
+
 # --- the ways of giving the time of a segment ---------------------------------------
 
 

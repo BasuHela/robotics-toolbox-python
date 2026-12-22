@@ -83,6 +83,14 @@ def test_the_linear_velocity_is_the_rate_of_change_of_position():
     nt.assert_allclose(np.diff(p, axis=0) / DT, v_mean, atol=0.02)
 
 
+def test_the_position_has_no_jumps_when_a_segment_has_no_linear_part():
+    traj = run(tacc=1.0, vmax=None, wmax=None, tsegment=[2.0, 1.0, 2.0])
+    p = np.array([T.t for T in traj.T])
+    v_mean = 0.5 * (traj.sd[1:, :3] + traj.sd[:-1, :3])
+
+    nt.assert_allclose(np.diff(p, axis=0) / DT, v_mean, atol=0.02)
+
+
 def test_a_motion_without_blends_turns_about_one_axis_at_a_constant_rate_in_each_segment():
     traj = run(tacc=0)
     # the first segment is a turn of 90 degrees about z

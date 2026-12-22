@@ -1218,8 +1218,8 @@ def mstraj(
     .. seealso:: :func:`trapezoidal`, :func:`ctraj`, :func:`mtraj`
     """
 
-    # q0 is overwritten below by the last point of the linear motion, as it
-    # always was, so keep it as a variable of its own
+    # q0 is overwritten below by the last point of each blend and of the linear
+    # motion, so keep it as a variable of its own
     q0v: NDArray
     if q0 is None:
         q0v = viapoints[0, :]
@@ -1392,6 +1392,8 @@ def mstraj(
             q_parts.append(blend.q[1:, :])
             qd_parts.append(blend.qd[1:, :])
             qdd_parts.append(blend.qdd[1:, :])
+            # a short segment has no linear part, so the next blend starts here
+            q0v = blend.q[-1, :]
 
         clock = clock + taccx  # update the clock
 
