@@ -959,6 +959,22 @@ class DHRobot(Robot):
 
         return ets
 
+    def _resolve_tool(self, tool: NDArray | SE3 | None) -> SE3:
+        """
+        Tool transform to apply after :meth:`ets`
+
+        :param tool: tool transform that replaces the robot's own :attr:`tool`,
+            or None to use the robot's own
+        :returns: the transform from the end of :meth:`ets` to the tool
+
+        Unlike the superclass, :meth:`ets` of a DH robot already ends with the
+        robot's own tool, so nothing is left to apply unless a different tool is
+        given.
+        """
+        if tool is None:
+            return SE3()
+        return self.tool.inv() * SE3(tool, check=False)
+
     # -------------------------------------------------------------------------- #
     # Forward kinematics
     # -------------------------------------------------------------------------- #
